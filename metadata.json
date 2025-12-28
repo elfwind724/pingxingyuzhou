@@ -1,0 +1,7 @@
+{
+  "name": "平行宇宙",
+  "description": "与现实同步的末日生存伴侣。你的车是唯一的避难所。",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
