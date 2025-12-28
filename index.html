@@ -214,11 +214,6 @@
       }
     }
 
-    /* Phase 5.7: Impact Feedback Animation */
-    .impact-feedback {
-      animation: impact 0.15s ease-out;
-    }
-
     @keyframes impact {
       0% {
         transform: scale(1);
@@ -230,6 +225,93 @@
 
       100% {
         transform: scale(1);
+      }
+    }
+
+    /* Phase 5.8: Weather Visuals */
+    .weather-rain-container {
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .weather-rain-drop {
+      position: absolute;
+      top: -10%;
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.6));
+      animation: rain-fall linear infinite;
+    }
+
+    @keyframes rain-fall {
+      0% {
+        transform: translateY(0);
+      }
+
+      100% {
+        transform: translateY(120vh);
+      }
+    }
+
+    .weather-snow-flake {
+      position: absolute;
+      top: -10%;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+      filter: blur(1px);
+      box-shadow: 0 0 5px white;
+      animation: snow-fall linear infinite;
+    }
+
+    @keyframes snow-fall {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      90% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(110vh) translateX(20px);
+        opacity: 0;
+      }
+    }
+
+    .weather-lightning {
+      animation: lightning-flash 5s infinite;
+      opacity: 0;
+    }
+
+    @keyframes lightning-flash {
+
+      0%,
+      90%,
+      100% {
+        opacity: 0;
+      }
+
+      92% {
+        opacity: 0.6;
+      }
+
+      93% {
+        opacity: 0;
+      }
+
+      94% {
+        opacity: 0.4;
+      }
+
+      96% {
+        opacity: 0;
       }
     }
   </style>

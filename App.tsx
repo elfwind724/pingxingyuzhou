@@ -172,147 +172,131 @@ const App: React.FC = () => {
                     {viewMode === 'DASHBOARD' && (
                         <div className="w-full h-full relative flex flex-col justify-end pb-24 md:pb-6 px-4 md:px-6">
 
-                            {/* Dashboard Center HUD */}
-                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-                                {/* Only show speed here if moving fast for cinematic feel */}
-                                {vehicle.speed > 80 && (
-                                    <div className="text-[100px] font-black text-white/10 font-mono tracking-tighter leading-none animate-pulse">
+                            {/* --- REFACTORED DASHBOARD UI --- */}
+
+                            {/* 1. TOP LEFT: Physical Status (HP/SAN) - Moved from Top Bar to be more "diegetic" */}
+                            <div className="absolute top-20 left-4 md:top-24 md:left-6 flex flex-col gap-2 pointer-events-none">
+                                <div className="flex gap-2 items-center">
+                                    <div className="bg-black/80 border border-zinc-700 px-3 py-1 rounded text-xs font-mono text-zinc-300 shadow-xl backdrop-blur">
+                                        <span className={player.hp < 30 ? 'text-red-500 animate-pulse' : 'text-emerald-400'}>HP {Math.floor(player.hp)}%</span>
+                                    </div>
+                                    <div className="bg-black/80 border border-zinc-700 px-3 py-1 rounded text-xs font-mono text-zinc-300 shadow-xl backdrop-blur">
+                                        <span className={player.sanity < 30 ? 'text-purple-500 animate-pulse' : 'text-blue-400'}>SAN {Math.floor(player.sanity)}%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* 2. CENTER: Speedometer & Event Log Overlay */}
+                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none text-center">
+                                {vehicle.speed > 10 && (
+                                    <div className="text-[120px] font-black text-white/5 font-mono tracking-tighter leading-none animate-pulse select-none">
                                         {Math.floor(vehicle.speed)}
                                     </div>
                                 )}
                             </div>
 
-                            {/* CAMP MENU POPUP */}
-                            {showCampMenu && <CampMenu onClose={() => setShowCampMenu(false)} />}
-
-                            {/* Action Bar (Bottom) */}
-                            <div className="flex flex-wrap items-end gap-4 justify-between w-full">
-
-                                {/* Left Controls: Car & Survival */}
-                                <div className="flex flex-col gap-2">
-                                    <div className="flex gap-2">
-                                        <button
-                                            onClick={() => toggleEngine()}
-                                            className={`h-12 px-4 rounded border-2 font-bold font-mono text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center gap-2
-                                            ${isEngineOn ? 'bg-green-900/80 border-green-500 text-green-100' : 'bg-zinc-900/80 border-zinc-600 text-zinc-500'}
+                            {/* 3. BOTTOM LEFT: DRIVING CONTROL DECK */}
+                            <div className="absolute bottom-6 left-4 md:left-6 flex flex-col gap-3 items-start pointer-events-auto">
+                                {/* Engine & Auto Group */}
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => toggleEngine()}
+                                        className={`h-14 px-5 rounded border-2 font-bold font-mono text-sm uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(0,0,0,0.5)] active:scale-95 flex items-center gap-3 backdrop-blur
+                                            ${isEngineOn ? 'bg-emerald-900/80 border-emerald-500 text-emerald-100' : 'bg-zinc-950/80 border-zinc-700 text-zinc-500'}
                                         `}
-                                        >
-                                            <span>ENGINE</span>
-                                            <div className={`w-2 h-2 rounded-full ${isEngineOn ? 'bg-green-400 shadow-[0_0_10px_lime]' : 'bg-zinc-600'}`} />
-                                        </button>
+                                    >
+                                        <span>ENGINE</span>
+                                        <div className={`w-2.5 h-2.5 rounded-full ${isEngineOn ? 'bg-emerald-400 shadow-[0_0_10px_lime]' : 'bg-zinc-800'}`} />
+                                    </button>
 
-                                        <button
-                                            onClick={() => toggleAutoPilot()}
-                                            disabled={!isEngineOn}
-                                            className={`h-12 w-12 rounded border-2 flex items-center justify-center font-bold font-mono text-xs transition-all shadow-lg active:scale-95
-                                            ${isAutoPilot ? 'bg-amber-900/80 border-amber-500 text-amber-100 animate-pulse' : 'bg-zinc-900/80 border-zinc-600 text-zinc-500'}
+                                    <button
+                                        onClick={() => toggleAutoPilot()}
+                                        disabled={!isEngineOn}
+                                        className={`h-14 w-14 rounded border-2 flex items-center justify-center font-bold font-mono text-sm transition-all shadow-lg active:scale-95 backdrop-blur
+                                            ${isAutoPilot ? 'bg-amber-900/80 border-amber-500 text-amber-100 animate-pulse' : 'bg-zinc-950/80 border-zinc-700 text-zinc-600'}
                                         `}
-                                        >
-                                            AUTO
-                                        </button>
+                                    >
+                                        NAV
+                                    </button>
 
-                                        <button
-                                            onClick={() => store.toggleAutoSurvival()}
-                                            className={`h-12 w-12 rounded border-2 flex items-center justify-center font-bold font-mono text-xs transition-all shadow-lg active:scale-95
-                                            ${store.isAutoSurvivalMode ? 'bg-purple-900/80 border-purple-500 text-purple-100 animate-pulse' : 'bg-zinc-900/80 border-zinc-600 text-zinc-500'}
+                                    <button
+                                        onClick={() => store.toggleAutoSurvival()}
+                                        className={`h-14 w-14 rounded border-2 flex items-center justify-center font-bold font-mono text-xl transition-all shadow-lg active:scale-95 backdrop-blur
+                                            ${store.isAutoSurvivalMode ? 'bg-purple-900/80 border-purple-500 text-purple-100 animate-pulse' : 'bg-zinc-950/80 border-zinc-700 text-zinc-600'}
                                         `}
-                                            title="AI Takeover"
-                                        >
-                                            AI
-                                        </button>
-                                    </div>
-
-                                    <div className="flex gap-2">
-                                        <button onClick={() => setViewMode('LOCATION')} className="p-3 bg-black/80 border border-zinc-600 rounded text-zinc-300 hover:border-amber-500 hover:text-amber-500 transition-colors shadow-lg">
-                                            📍 探索
-                                        </button>
-                                        <button onClick={() => setViewMode('INTERIOR')} className="p-3 bg-black/80 border border-zinc-600 rounded text-zinc-300 hover:border-amber-500 hover:text-amber-500 transition-colors shadow-lg">
-                                            🏠 内部
-                                        </button>
-                                        <button onClick={() => setViewMode('WORKBENCH')} className="p-3 bg-black/80 border border-zinc-600 rounded text-zinc-300 hover:border-amber-500 hover:text-amber-500 transition-colors shadow-lg">
-                                            🛠️ 制造
-                                        </button>
-                                    </div>
+                                        title="AI Takeover"
+                                    >
+                                        🔮
+                                    </button>
                                 </div>
 
-                                {/* Center: Radio Controls (Integrated from provided snippet) */}
-                                <div className="bg-black/90 p-3 border border-zinc-600 rounded flex gap-3 backdrop-blur-md items-center shadow-lg transform scale-90 md:scale-100 origin-bottom">
-                                    <input
-                                        type="file"
-                                        accept="audio/mpeg, audio/wav, .mp3, .wav"
-                                        className="hidden"
-                                        ref={fileInputRef}
-                                        onChange={handleFileChange}
-                                    />
-                                    <button
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="w-12 h-14 bg-zinc-900 border border-zinc-600 rounded flex flex-col items-center justify-center gap-1 hover:border-amber-500 group transition-all active:scale-95"
-                                        title="插入磁带 (Load .MP3/.WAV)"
-                                    >
-                                        <div className="w-8 h-5 border-2 border-zinc-500 rounded-sm flex items-center justify-center bg-zinc-800 group-hover:bg-amber-900/30">
-                                            <div className="w-1.5 h-1.5 bg-white rounded-full animate-spin" style={{ animationPlayState: isRadioOn ? 'running' : 'paused' }} />
-                                            <div className="w-1.5 h-1.5 bg-white rounded-full ml-1.5 animate-spin" style={{ animationPlayState: isRadioOn ? 'running' : 'paused' }} />
-                                        </div>
-                                        <span className="text-[9px] font-bold text-zinc-500 group-hover:text-amber-500 mt-1">TAPE</span>
+                                {/* View Switcher */}
+                                <div className="flex gap-2 bg-black/80 p-1.5 rounded border border-zinc-800 backdrop-blur">
+                                    <button onClick={() => setViewMode('LOCATION')} className="px-3 py-2 bg-zinc-900 border border-zinc-700 rounded text-xs text-zinc-300 hover:border-amber-500 transition-colors">
+                                        📍 探索 (Explore)
                                     </button>
+                                    <button onClick={() => setViewMode('INTERIOR')} className="px-3 py-2 bg-zinc-900 border border-zinc-700 rounded text-xs text-zinc-300 hover:border-amber-500 transition-colors">
+                                        🏠 内部 (Interior)
+                                    </button>
+                                    <button onClick={() => setViewMode('WORKBENCH')} className="px-3 py-2 bg-zinc-900 border border-zinc-700 rounded text-xs text-zinc-300 hover:border-amber-500 transition-colors">
+                                        🛠️ 制造 (Work)
+                                    </button>
+                                </div>
+                            </div>
 
-                                    <button
-                                        onClick={triggerRadio}
-                                        className={`w-12 h-12 rounded-full border-2 flex flex-col items-center justify-center shrink-0 bg-black transition-all relative overflow-hidden active:scale-95
-                                    ${isRadioOn
-                                                ? 'border-amber-400 bg-amber-900/20 shadow-[0_0_15px_rgba(251,191,36,0.4)]'
-                                                : 'border-zinc-500 hover:border-zinc-300'}
-                                    `}
-                                    >
-                                        {isRadioOn && <div className="absolute inset-1 rounded-full border-2 border-amber-500/50 opacity-50 transition-all duration-75" style={{ transform: `scale(${1 + musicEnergy * 0.5})` }} />}
-                                        <span className={`text-[10px] font-bold font-mono z-10 ${isRadioOn ? 'text-amber-400' : 'text-zinc-500'}`}>
-                                            {isRadioOn ? 'ON' : 'OFF'}
-                                        </span>
-                                    </button>
+                            {/* 4. BOTTOM CENTER: RADIO (Smaller, Compact) */}
+                            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden md:flex bg-black/80 px-4 py-2 border border-zinc-800 rounded-full backdrop-blur items-center gap-4 shadow-2xl">
+                                <div className="text-[10px] font-mono text-zinc-500 tracking-widest">FM RADIO</div>
+                                <div className="h-4 w-px bg-zinc-700"></div>
+                                <button onClick={triggerRadio} className={`text-xs font-bold ${isRadioOn ? 'text-amber-500 animate-pulse' : 'text-zinc-600'}`}>
+                                    {isRadioOn ? 'BROADCASTING' : 'OFF AIR'}
+                                </button>
+                                <div className="w-20">
                                     <VolumeControl value={radioVolume} onChange={setRadioVolume} energy={musicEnergy} />
                                 </div>
+                            </div>
 
-                                {/* Right: Radar & Logs & Special */}
-                                <div className="flex flex-col gap-2 items-end">
-                                    <div className="flex gap-2">
-                                        <button
-                                            onClick={() => setShowCampMenu(!showCampMenu)}
-                                            disabled={vehicle.speed > 5}
-                                            className={`w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg border-2 transition-all active:scale-95
-                                            ${vehicle.speed <= 5 ? 'bg-amber-900/80 border-amber-500 text-amber-100 hover:bg-amber-800' : 'bg-zinc-800 border-zinc-600 text-zinc-600 cursor-not-allowed'}
+                            {/* 5. BOTTOM RIGHT: NAVIGATION DECK */}
+                            <div className="absolute bottom-6 right-4 md:right-6 flex flex-col items-end gap-3 pointer-events-auto">
+
+                                {/* Action Buttons */}
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => setShowCampMenu(true)}
+                                        disabled={vehicle.speed > 5}
+                                        className={`w-12 h-12 rounded border-2 flex items-center justify-center text-xl shadow-lg transition-all active:scale-95 backdrop-blur
+                                            ${vehicle.speed <= 5 ? 'bg-zinc-900/90 border-zinc-500 text-zinc-300 hover:bg-zinc-800' : 'bg-zinc-950/50 border-zinc-800 text-zinc-700 opacity-50'}
                                         `}
-                                            title="Camp / Creative Actions"
-                                        >
-                                            ⛺
-                                        </button>
-                                    </div>
+                                    >
+                                        ⛺
+                                    </button>
+                                    <button
+                                        onClick={() => setShowDiary(true)}
+                                        className="w-12 h-12 rounded bg-zinc-900/90 border-2 border-zinc-500 flex items-center justify-center text-xl shadow-lg hover:border-amber-500 transition-all active:scale-95 backdrop-blur text-zinc-300"
+                                    >
+                                        📖
+                                    </button>
 
-                                    <div className="flex gap-2 mt-2">
-                                        <div onClick={() => setViewMode('MAP')} className="cursor-pointer active:scale-95 transition-transform">
-                                            <MiniRadar />
-                                        </div>
-                                        {/* DIARY BUTTON - RESTORED */}
-                                        <button
-                                            onClick={() => setShowDiary(true)}
-                                            className="w-16 h-16 rounded bg-black/80 border border-zinc-600 flex items-center justify-center text-3xl shadow-lg hover:border-amber-500 transition-all active:scale-95"
-                                        >
-                                            📖
-                                        </button>
+                                    {/* Mini Map Toggle - Integrated */}
+                                    <div onClick={() => setViewMode('MAP')} className="cursor-pointer active:scale-95 transition-transform border-2 border-zinc-600 rounded overflow-hidden shadow-lg hover:border-amber-500">
+                                        <MiniRadar />
                                     </div>
                                 </div>
 
+                                {/* Current Log (Stacked above nav) */}
+                                <div className="w-64 flex flex-col gap-1 items-end pointer-events-none">
+                                    {store.logs.slice(-3).reverse().map(log => (
+                                        <div key={log.id} className="bg-black/60 backdrop-blur border-r-2 border-zinc-700 pr-2 py-1 rounded-l text-[10px] md:text-xs font-mono text-zinc-400 text-right animate-in slide-in-from-right-10 fade-in">
+                                            <span className={log.type === 'ALERT' ? 'text-red-400' : log.type === 'NARRATIVE' ? 'text-purple-400 italic' : ''}>
+                                                {log.content.replace(/<[^>]*>?/gm, '').substring(0, 40)}...
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
 
-                            {/* Mini Log Overlay */}
-                            <div className="absolute bottom-32 right-4 md:right-6 w-64 max-h-40 overflow-hidden pointer-events-none fade-mask-bottom">
-                                {store.logs.slice(-4).reverse().map(log => (
-                                    <div key={log.id} className="text-[10px] md:text-xs font-mono text-zinc-400 mb-1 text-right text-shadow-sm bg-black/30 px-2 rounded backdrop-blur-sm">
-                                        <span className={log.type === 'ALERT' ? 'text-red-500' : log.type === 'COMBAT' ? 'text-orange-500' : ''}>
-                                            {log.content.replace(/<[^>]*>?/gm, '').substring(0, 30)}...
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
+                            {/* POPUPS */}
+                            {showCampMenu && <CampMenu onClose={() => setShowCampMenu(false)} />}
                         </div>
                     )}
 
